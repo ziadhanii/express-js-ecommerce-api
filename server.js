@@ -3,11 +3,13 @@ import express from 'express';
 import morgan from 'morgan';
 
 import databaseConnection from './config/database.config.js';
+import categoryRoutes from './routes/category.routes.js';
 
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 8080;
+const globalPrefix = '/api/v1';
 
 // Database
 databaseConnection();
@@ -24,7 +26,8 @@ app.get('/', (req, res) => {
   res.send('Hello, World!');
 });
 
-// Start Server
+app.use(`${globalPrefix}/categories`, categoryRoutes);
+
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
 });
