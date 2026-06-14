@@ -1,21 +1,24 @@
 import express from 'express';
 
 import {
-  createCategory,
-  deleteCategory,
-  getCategories,
-  getCategoryById,
-  updateCategory,
-} from '../services/category.service.js';
-import {
   createCategoryValidator,
   deleteCategoryValidator,
   getCategoryValidator,
   updateCategoryValidator
 } from "../utils/validators/category.validator.js";
+import {
+  createCategory,
+  deleteCategory,
+  getCategories,
+  getCategoryById,
+  updateCategory
+} from "../services/category.service.js";
 
+import subcategoriesRoute from './subCategory.routes.js';
 
 const router = express.Router();
+
+router.use('/:categoryId/subcategories', subcategoriesRoute);
 
 router
   .route('/')

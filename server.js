@@ -3,9 +3,12 @@ import express from 'express';
 import morgan from 'morgan';
 
 import dbConnection from './config/database.config.js';
-import categoryRoutes from './routes/category.routes.js';
 import globalError from "./middlewares/error.middleware.js";
 import ApiError from "./utils/api.error.js";
+import categoryRoutes from './routes/category.routes.js';
+import subCategoryRoutes from "./routes/subCategory.routes.js";
+import brandRoutes from "./routes/brand.route.js";
+
 
 dotenv.config();
 
@@ -28,6 +31,9 @@ app.get('/', (req, res) => {
 });
 
 app.use(`${globalPrefix}/categories`, categoryRoutes);
+app.use(`${globalPrefix}/subcategories`, subCategoryRoutes);
+app.use(`${globalPrefix}/brands`, brandRoutes);
+
 
 app.use((req, res, next) => {
   next(new ApiError(`Can't find this route: ${req.originalUrl}`, 404));

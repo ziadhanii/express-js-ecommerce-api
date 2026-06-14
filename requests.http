@@ -1,26 +1,303 @@
-GET http://localhost:8080/api/v1/categories?page=1&limit=5&sort=slug&order=asc
+@baseUrl = http://localhost:8080/api/v1
 
+### ==================== CATEGORIES ====================
+
+### Get all categories (with pagination, sort)
+GET {{baseUrl}}/categories?page=1&limit=5&sort=slug&order=asc
 
 ###
-GET http://localhost:8080/api/v1/categories/6a24961c04ecd217ba162a4f
 
+### Get category by id
+GET {{baseUrl}}/categories/6a24a4df11b486ef6382bb1a
 
 ###
-POST http://localhost:8080/api/v1/categories
+
+### Get category by invalid id (expect 400)
+GET {{baseUrl}}/categories/invalid-id
+
+###
+
+### Get category by non-existent id (expect 404)
+GET {{baseUrl}}/categories/000000000000000000000000
+
+###
+
+### Create category
+POST {{baseUrl}}/categories
 Content-Type: application/json
 
 {
   "name": "10 New Category"
 }
 
-
 ###
-PUT http://localhost:8080/api/v1/categories/6a24961c04ecd217ba162a4f
+
+### Create category - duplicate name (expect 409 if duplicate check exists)
+POST {{baseUrl}}/categories
 Content-Type: application/json
 
 {
-  "name": "00 update New Category"
+  "name": "10 New Category"
 }
 
 ###
-DELETE http://localhost:8080/api/v1/categories/6a24961c04ecd217ba162a4f
+
+### Create category - missing name (expect 400 validation error)
+POST {{baseUrl}}/categories
+Content-Type: application/json
+
+{
+}
+
+###
+
+### Update category
+PUT {{baseUrl}}/categories/6a24962404ecd217ba162a50
+Content-Type: application/json
+
+{
+  "name": "00 Updated Category"
+}
+
+###
+
+### Update category - non-existent id (expect 404)
+PUT {{baseUrl}}/categories/000000000000000000000000
+Content-Type: application/json
+
+{
+  "name": "Ghost Category"
+}
+
+###
+
+### Delete category
+DELETE {{baseUrl}}/categories/6a24961c04ecd217ba162a4f
+
+###
+
+### Delete category - non-existent id (expect 404)
+DELETE {{baseUrl}}/categories/000000000000000000000000
+
+###
+
+### ==================== SUBCATEGORIES ====================
+
+### Get all subcategories
+GET {{baseUrl}}/subcategories
+
+###
+
+### Get all subcategories - with pagination, sort, search
+GET {{baseUrl}}/subcategories?page=1&limit=5&sort=name&order=asc&search=new
+
+###
+
+### Get subcategory by id
+GET {{baseUrl}}/subcategories/6a2f1991b22ecde4f233251e
+
+###
+
+### Get subcategory by id (second item)
+GET {{baseUrl}}/subcategories/6a2f2430412965f1271d2fd9
+
+###
+
+### Get subcategory by invalid id (expect 400)
+GET {{baseUrl}}/subcategories/invalid-id
+
+###
+
+### Get subcategory by non-existent id (expect 404)
+GET {{baseUrl}}/subcategories/000000000000000000000000
+
+###
+
+### Create subcategory
+POST {{baseUrl}}/subcategories
+Content-Type: application/json
+
+{
+  "name": "11 New Sub Category",
+  "categoryId": "6a24961204ecd217ba162a4c"
+}
+
+###
+
+### Create subcategory - duplicate name/slug in same category (expect 409)
+POST {{baseUrl}}/subcategories
+Content-Type: application/json
+
+{
+  "name": "11 New Sub Category",
+  "categoryId": "6a24961204ecd217ba162a4c"
+}
+
+###
+
+### Create subcategory - non-existent parent category (expect 404)
+POST {{baseUrl}}/subcategories
+Content-Type: application/json
+
+{
+  "name": "Orphan Sub Category",
+  "categoryId": "000000000000000000000000"
+}
+
+###
+
+### Create subcategory - missing categoryId (expect 400 validation error)
+POST {{baseUrl}}/subcategories
+Content-Type: application/json
+
+{
+  "name": "No Parent Sub Category"
+}
+
+###
+
+### Update subcategory - name only
+PUT {{baseUrl}}/subcategories/6a2f1991b22ecde4f233251e
+Content-Type: application/json
+
+{
+  "name": "Updated Sub Category"
+}
+
+###
+
+### Update subcategory - change categoryId
+PUT {{baseUrl}}/subcategories/6a2f2430412965f1271d2fd9
+Content-Type: application/json
+
+{
+  "categoryId": "6a24961c04ecd217ba162a4f"
+}
+
+###
+
+### Update subcategory - non-existent id (expect 404)
+PUT {{baseUrl}}/subcategories/000000000000000000000000
+Content-Type: application/json
+
+{
+  "name": "Ghost Sub Category"
+}
+
+###
+
+### Delete subcategory
+DELETE {{baseUrl}}/subcategories/6a2f1991b22ecde4f233251e
+
+###
+
+### Delete subcategory - non-existent id (expect 404)
+DELETE {{baseUrl}}/subcategories/000000000000000000000000
+
+###
+
+### ==================== NESTED: CATEGORY -> SUBCATEGORIES ====================
+
+### Get subcategories for a specific category (nested route)
+GET {{baseUrl}}/categories/6a24961204ecd217ba162a4c/subcategories
+
+###
+
+### Get subcategories for a specific category - with pagination
+GET {{baseUrl}}/categories/6a24961204ecd217ba162a4c/subcategories?page=1&limit=5
+
+###
+
+### Create subcategory under nested route (categoryId auto-injected from params)
+POST {{baseUrl}}/categories/6a24961204ecd217ba162a4c/subcategories
+Content-Type: application/json
+
+{
+  "name": "Nested Created Sub Category"
+}
+
+###
+
+### ==================== BRANDS ====================
+
+### Get all brands
+GET {{baseUrl}}/brands
+
+###
+
+### Get all brands - with pagination, sort, search
+GET {{baseUrl}}/brands?page=1&limit=5&sort=name&order=asc&search=nike
+
+###
+
+### Get brand by id
+GET {{baseUrl}}/brands/6a24961204ecd217ba162a4c
+
+###
+
+### Get brand by invalid id (expect 400)
+GET {{baseUrl}}/brands/invalid-id
+
+###
+
+### Get brand by non-existent id (expect 404)
+GET {{baseUrl}}/brands/000000000000000000000000
+
+###
+
+### Create brand
+POST {{baseUrl}}/brands
+Content-Type: application/json
+
+{
+  "name": "Nike"
+}
+
+###
+
+### Create brand - duplicate name/slug (expect 409)
+POST {{baseUrl}}/brands
+Content-Type: application/json
+
+{
+  "name": "Nike"
+}
+
+###
+
+### Create brand - missing name (expect 400 validation error)
+POST {{baseUrl}}/brands
+Content-Type: application/json
+
+{
+}
+
+###
+
+### Update brand
+PUT {{baseUrl}}/brands/6a24961204ecd217ba162a4c
+Content-Type: application/json
+
+{
+  "name": "Updated Brand Name"
+}
+
+###
+
+### Update brand - non-existent id (expect 404)
+PUT {{baseUrl}}/brands/000000000000000000000000
+Content-Type: application/json
+
+{
+  "name": "Ghost Brand"
+}
+
+###
+
+### Delete brand
+DELETE {{baseUrl}}/brands/6a24961204ecd217ba162a4c
+
+###
+
+### Delete brand - non-existent id (expect 404)
+DELETE {{baseUrl}}/brands/000000000000000000000000
