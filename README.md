@@ -1,283 +1,68 @@
-# Express.js E-Commerce API
+# Express.js E-Commerce Catalog API
 
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=nodejs,express,mongodb" alt="Node.js Express.js MongoDB" />
-</p>
+An Express 5 + MongoDB REST API for the catalog side of an e-commerce backend: validated CRUD for categories, subcategories and brands, with slug generation, search, sorting and pagination.
 
-<p align="center">
-  <strong>A scalable E-Commerce REST API built with Node.js, Express.js, and MongoDB.</strong>
-</p>
+That is all it does today. There is no authentication, no products, no cart and no orders yet.
 
-<p align="center">
-  RESTful API • Authentication • Authorization • Product Management • Orders • Payments
-</p>
+## Stack
 
----
+- Node.js with ES modules
+- Express 5
+- MongoDB with Mongoose
+- `express-validator` for request validation, `slugify` for slugs
+- `morgan` for request logs, `dotenv` for configuration
+- ESLint + Prettier for linting and formatting
 
-## Overview
-
-This project is a backend RESTful API for an E-Commerce platform built using Express.js and MongoDB. It follows modern backend development practices and provides a solid foundation for building scalable online stores.
-
-The API includes authentication, authorization, product management, categories, brands, shopping cart, wishlist, reviews, orders, and payment processing.
-
----
-
-## Features
-
-### Authentication & Authorization
-
-- User Registration
-- User Login
-- JWT Authentication
-- Password Reset
-- Protected Routes
-- Role-Based Access Control
-
-### Categories
-
-- Create Category
-- Update Category
-- Delete Category
-- Get Categories
-
-### Subcategories
-
-- Create Subcategory
-- Update Subcategory
-- Delete Subcategory
-- Get Subcategories
-
-### Brands
-
-- Create Brand
-- Update Brand
-- Delete Brand
-- Get Brands
-
-### Products
-
-- Create Product
-- Update Product
-- Delete Product
-- Search Products
-- Filter Products
-- Sort Products
-- Pagination
-
-### Reviews & Ratings
-
-- Add Review
-- Update Review
-- Delete Review
-- Product Ratings
-
-### Wishlist
-
-- Add Product To Wishlist
-- Remove Product From Wishlist
-- Get User Wishlist
-
-### User Addresses
-
-- Add Address
-- Update Address
-- Delete Address
-- Get Addresses
-
-### Shopping Cart
-
-- Add Product To Cart
-- Update Product Quantity
-- Remove Product From Cart
-- Clear Cart
-
-### Coupons
-
-- Create Coupon
-- Apply Coupon
-- Discount Calculation
-
-### Orders
-
-- Create Cash Orders
-- Create Online Orders
-- Order Tracking
-- Order Management
-
-### Payments
-
-- Online Payment Integration
-- Payment Verification
-- Payment Success Handling
-
-### Image Upload & Processing
-
-- Single Image Upload
-- Multiple Images Upload
-- Image Optimization
-- Image Processing
-
----
-
-## Tech Stack
-
-### Backend
-
-- Node.js
-- Express.js
-- MongoDB
-- Mongoose
-
-### Authentication & Security
-
-- JWT
-- bcrypt
-- Role-Based Authorization
-
-### Development Tools
-
-- Nodemon
-- Morgan
-- Dotenv
-- ESLint
-
----
-
-## Project Structure
+## Structure
 
 ```text
-.
-├── config
-│   └── database.config.js
-│
-├── middlewares
-│
-├── models
-│
-├── routes
-│
-├── services
-│
-├── uploads
-│
-├── utils
-│
-├── .env.example
-├── .gitignore
-├── package.json
-├── package-lock.json
-└── server.js
+server.js                     app setup, /api/v1 mounts, 404 + error handler
+config/database.config.js     Mongoose connection
+routes/                       category, subCategory, brand routers
+services/                     the request handlers for each resource
+models/                       Category, SubCategory, Brand schemas
+middlewares/                  global error handler, validator middleware
+utils/                        ApiError, QueryBuilder, per-resource validator arrays
+requests.http                 sample calls for every endpoint
 ```
 
----
+## Design notes
 
-## Getting Started
+- Everything is mounted under `/api/v1`. Handlers live in `services/*.service.js` and are wired straight to routers, so a "service" file here is the route handler rather than a separate business layer.
+- Each resource has validator arrays built with `express-validator`, all ending in a shared `validatorMiddleware` that answers `400 { errors: [...] }`.
+- Slugs come from `slugify(name, { lower: true })`. Create and update reject a duplicate name or slug with `409` before writing; subcategories are checked for duplicates within their parent category only.
+- Subcategories are also a nested resource: `/categories/:categoryId/subcategories` uses `mergeParams`, `setCategoryIdToBody` for POST and `createFilterObject` for GET. Creating or moving a subcategory verifies that the parent category exists.
+- `QueryBuilder` gives the list endpoints the same contract: escaped case-insensitive regex `search` over whitelisted fields (capped at 100 characters), `sort=field,dir` (default `createdAt` descending), and `page` / `size` (default 10, capped at 100). List responses include `metadata` with `total`, `totalPages`, `currentPage` and `pageSize`.
+- One global error handler turns `ApiError`, Mongoose `CastError`, `ValidationError` and duplicate-key errors into JSON, with stack traces only outside production; unknown routes get a 404 from a fallback middleware.
 
-### Clone Repository
+## Status
 
-```bash
-git clone https://github.com/ziadhanii/express-js-ecommerce-api.git
+Working: categories, subcategories and brands, all with validation, search, sort and pagination.
 
-cd express-js-ecommerce-api
-```
+Not built:
 
-### Install Dependencies
+- No users or authentication (no JWT, bcrypt or role checks anywhere in the code).
+- No products, reviews, wishlist, addresses, cart, coupons, orders, payments or image uploads.
+- No automated tests.
+- `package.json` only defines `npm run start:dev`; there is no `npm start` script.
+- `.env.example` lists `JWT_SECRET` and `JWT_EXPIRES_IN`, but nothing reads them yet.
+
+## Run it
+
+Requires Node.js and a running MongoDB instance.
 
 ```bash
 npm install
+cp .env.example .env     # fill in the values
+npm run start:dev        # nodemon
 ```
 
-### Environment Variables
-
-Create a `.env` file in the root directory:
+`.env`:
 
 ```env
 PORT=8080
-
 NODE_ENV=development
-
-DATABASE_URL=your_mongodb_connection_string
-
-JWT_SECRET=your_jwt_secret
-
-JWT_EXPIRES_IN=7d
+DATABASE_URL=mongodb://localhost:27017/ecommerce
 ```
 
-### Run Development Server
-
-```bash
-npm run dev
-```
-
-### Run Production Server
-
-```bash
-npm start
-```
-
----
-
-## Available API Modules
-
-- Authentication
-- Users
-- Categories
-- Subcategories
-- Brands
-- Products
-- Reviews
-- Wishlist
-- Addresses
-- Cart
-- Coupons
-- Orders
-- Payments
-
----
-
-## Security
-
-This project follows common backend security practices:
-
-- Environment Variables
-- Password Hashing
-- JWT Authentication
-- Request Validation
-- Centralized Error Handling
-- Role-Based Authorization
-
----
-
-## Future Enhancements
-
-- Swagger Documentation
-- Docker Support
-- Redis Caching
-- Email Notifications
-- Automated Testing
-- CI/CD Pipelines
-- Cloud Storage Integration
-- Microservices Architecture
-
----
-
-## Author
-
-### Ziad Hany
-
-Backend Developer
-
-**Tech Stack**
-
-- Node.js
-- Express.js
-- NestJS
-- ASP.NET Core
-- MongoDB
-- SQL Server
-
----
-
-## License
-
-This project is licensed under the MIT License.
+The server logs `App running on http://localhost:8080`. `requests.http` has a ready call for each endpoint.
