@@ -30,10 +30,10 @@ requests.http                 sample calls for every endpoint
 
 - Everything is mounted under `/api/v1`. Handlers live in `services/*.service.js` and are wired straight to routers, so a "service" file here is the route handler rather than a separate business layer.
 - Each resource has validator arrays built with `express-validator`, all ending in a shared `validatorMiddleware` that answers `400 { errors: [...] }`.
-- Slugs come from `slugify(name, { lower: true })`. Create and update reject a duplicate name or slug with `409` before writing; subcategories are checked for duplicates within their parent category only.
+- Slugs come from `slugify(name, { lower: true })`. Brands and subcategories look for an existing name or slug before writing and answer `409`; for subcategories that check is scoped to the parent category. Categories have no such check: `name` and `slug` are unique in the schema, so a duplicate is rejected by the index and comes back as `409` from the global duplicate-key handler.
 - Subcategories are also a nested resource: `/categories/:categoryId/subcategories` uses `mergeParams`, `setCategoryIdToBody` for POST and `createFilterObject` for GET. Creating or moving a subcategory verifies that the parent category exists.
 - `QueryBuilder` gives the list endpoints the same contract: escaped case-insensitive regex `search` over whitelisted fields (capped at 100 characters), `sort=field,dir` (default `createdAt` descending), and `page` / `size` (default 10, capped at 100). List responses include `metadata` with `total`, `totalPages`, `currentPage` and `pageSize`.
-- One global error handler turns `ApiError`, Mongoose `CastError`, `ValidationError` and duplicate-key errors into JSON, with stack traces only outside production; unknown routes get a 404 from a fallback middleware.
+- One global error handler turns `ApiError`, Mongoose `CastError`, `ValidationError` and duplicate-key errors into JSON, with the stack included only when `NODE_ENV` is `development`; unknown routes get a 404 from a fallback middleware.
 
 ## Status
 
